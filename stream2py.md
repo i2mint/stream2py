@@ -1,4 +1,4 @@
-> built 2026-12-23 15:27 UTC from 3174b93 (master) · stream2py 1.0.52. Details: build_info.json
+> built 2026-12-23 15:34 UTC from 74164fb (master) · stream2py 1.0.53. Details: build_info.json
 
 # index.html.md
 
@@ -1908,18 +1908,16 @@ Protocol for keys that support `<` and `>`.
 
 # About this build
 
-This documentation was built on **2026-12-23 15:27 UTC** from commit 3174b93 on branch master, for **stream2py 1.0.52** (from pyproject.toml).
+This documentation was built on **2026-12-23 15:34 UTC** from commit 74164fb on branch master, for **stream2py 1.0.53** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (1.0.52) is behind the latest release on PyPI (1.0.53): `pip install stream2py` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 3174b932a028df7ed39676bb56107576a161fbcf |
+| Commit              | 74164fbd57d40602203ae68025b4ea62ab348f65 |
 | Branch              | master                                   |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -1930,9 +1928,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/stream2py                                                              |
-| Run          | 51368230601                                                                   |
+| Run          | 51369934850                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | 3174b932a028df7ed39676bb56107576a161fbcf (in the history of the built commit) |
+| Event commit | 74164fbd57d40602203ae68025b4ea62ab348f65 (in the history of the built commit) |
 
 ## Tools
 
@@ -1957,13 +1955,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 1.0.53, newer than the documented version (1.0.52).
+Latest release: 1.0.53, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/stream2py && cd stream2py
-git checkout 3174b932a028df7ed39676bb56107576a161fbcf
+git checkout 74164fbd57d40602203ae68025b4ea62ab348f65
 pip install "epythet==0.2.28"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

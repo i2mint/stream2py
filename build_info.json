@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-23T15:27:59Z",
+  "built_at": "2026-12-23T15:34:26Z",
   "package": {
     "name": "stream2py",
-    "version": "1.0.52",
+    "version": "1.0.53",
     "display_name": "stream2py",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "3174b932a028df7ed39676bb56107576a161fbcf",
-    "short_commit": "3174b93",
+    "commit": "74164fbd57d40602203ae68025b4ea62ab348f65",
+    "short_commit": "74164fb",
     "branch": "master",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/i2mint/stream2py",
-    "commit_url": "https://github.com/i2mint/stream2py/commit/3174b932a028df7ed39676bb56107576a161fbcf",
+    "commit_url": "https://github.com/i2mint/stream2py/commit/74164fbd57d40602203ae68025b4ea62ab348f65",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "i2mint/stream2py",
-    "sha": "3174b932a028df7ed39676bb56107576a161fbcf",
+    "sha": "74164fbd57d40602203ae68025b4ea62ab348f65",
     "sha_in_history": true,
     "ref": "refs/heads/master",
     "ref_name": "master",
-    "run_id": "51368230601",
-    "run_url": "https://github.com/i2mint/stream2py/actions/runs/51368230601",
+    "run_id": "51369934850",
+    "run_url": "https://github.com/i2mint/stream2py/actions/runs/51369934850",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -61,15 +61,13 @@
   "pypi": {
     "checked": true,
     "latest": "1.0.53",
-    "relation": "behind",
+    "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/i2mint/stream2py && cd stream2py\ngit checkout 3174b932a028df7ed39676bb56107576a161fbcf\npip install \"epythet==0.2.28\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/i2mint/stream2py && cd stream2py\ngit checkout 74164fbd57d40602203ae68025b4ea62ab348f65\npip install \"epythet==0.2.28\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": false,
-    "notes": [
-      "The documented version (1.0.52) is behind the latest release on PyPI (1.0.53): `pip install stream2py` gives newer code than these docs describe."
-    ]
+    "aligned": true,
+    "notes": []
   }
 }
