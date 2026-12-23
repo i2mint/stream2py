@@ -1,4 +1,4 @@
-> built 2026-12-23 15:34 UTC from 74164fb (master) · stream2py 1.0.53. Details: build_info.json
+> built 2026-12-23 16:28 UTC from bf719e2 (master) · stream2py 1.0.54. Details: build_info.json
 
 # index.html.md
 
@@ -1908,7 +1908,7 @@ Protocol for keys that support `<` and `>`.
 
 # About this build
 
-This documentation was built on **2026-12-23 15:34 UTC** from commit 74164fb on branch master, for **stream2py 1.0.53** (from pyproject.toml).
+This documentation was built on **2026-12-23 16:28 UTC** from commit bf719e2 on branch master, for **stream2py 1.0.54** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -1917,7 +1917,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 74164fbd57d40602203ae68025b4ea62ab348f65 |
+| Commit              | bf719e29f443e1a079732454c5f514aba7d3e341 |
 | Branch              | master                                   |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -1928,9 +1928,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/stream2py                                                              |
-| Run          | 51369934850                                                                   |
+| Run          | 51381567255                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | 74164fbd57d40602203ae68025b4ea62ab348f65 (in the history of the built commit) |
+| Event commit | f376272780f468e8be90c076d83ab4c7a9ec9969 (in the history of the built commit) |
 
 ## Tools
 
@@ -1955,13 +1955,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 1.0.53, the same as the documented version.
+Latest release: 1.0.54, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/stream2py && cd stream2py
-git checkout 74164fbd57d40602203ae68025b4ea62ab348f65
+git checkout bf719e29f443e1a079732454c5f514aba7d3e341
 pip install "epythet==0.2.28"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
