@@ -7,7 +7,7 @@
 | [`HTTPResponseReader`](#stream2py.sources.http.HTTPResponseReader)(url, \*[, method, ...])   | Source reader that streams the raw bytes of an HTTP response.   |
 |-----------------------------------------------------------------------------------------------|-----------------------------------------------------------------|
 
-### *class* stream2py.sources.http.HTTPResponseReader(url, , method='GET', headers=None, body='', response_format='bytes', response_read_args=(), encoding='')
+### *class* stream2py.sources.http.HTTPResponseReader(url, `*`, method='GET', headers=None, body='', response_format='bytes', response_read_args=(), encoding='')
 
 Bases: [`SourceReader`](stream2py.source_reader.html.md#stream2py.source_reader.SourceReader)
 

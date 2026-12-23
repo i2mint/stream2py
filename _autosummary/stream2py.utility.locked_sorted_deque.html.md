@@ -7,7 +7,7 @@ Sorted Deque that handles Reader-Writer Priority
 | [`RWLockSortedDeque`](#stream2py.utility.locked_sorted_deque.RWLockSortedDeque)([iterable, key, maxlen])   |    |
 |-----------------------------------------------------------------------------------------------|----|
 
-### *class* stream2py.utility.locked_sorted_deque.RWLockSortedDeque(iterable=(), , key=None, maxlen=None)
+### *class* stream2py.utility.locked_sorted_deque.RWLockSortedDeque(iterable=(), `*`, key=None, maxlen=None)
 
 Bases: [`RWLock`](stream2py.utility.reader_writer_lock.html.md#stream2py.utility.reader_writer_lock.RWLock)
 

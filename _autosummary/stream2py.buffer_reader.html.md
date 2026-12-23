@@ -9,7 +9,7 @@ what data was last seen.
 | [`BufferReader`](#stream2py.buffer_reader.BufferReader)(buffer, source_reader_info, ...)   | Reader that is constructed from StreamBuffer.mk_reader()   |
 |--------------------------------------------------------------------------------------------------|------------------------------------------------------------|
 
-### *class* stream2py.buffer_reader.BufferReader(buffer, source_reader_info, stop_event, , blocking=False, timeout=None, read_size=1, peek=False, strict_n=False, ignore_no_item_found=False)
+### *class* stream2py.buffer_reader.BufferReader(buffer, source_reader_info, stop_event, `*`, blocking=False, timeout=None, read_size=1, peek=False, strict_n=False, ignore_no_item_found=False)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -81,7 +81,7 @@ Alias of `__enter__`.
 
 Alias of `__exit__`.
 
-#### head(, peek=False)
+#### head(`*`, peek=False)
 
 The first item in the buffer; with `peek=True` the read cursor is not moved.
 
@@ -104,7 +104,7 @@ last seen item cursor
 
 key to last seen item cursor
 
-#### next(n=1, , peek=False, ignore_no_item_found=False, strict_n=False)
+#### next(n=1, `*`, peek=False, ignore_no_item_found=False, strict_n=False)
 
 Deprecated alias of [`read()`](#stream2py.buffer_reader.BufferReader.read).
 
@@ -112,7 +112,7 @@ Deprecated alias of [`read()`](#stream2py.buffer_reader.BufferReader.read).
 
 Open the resource.
 
-#### range(start, stop, step=None, , peek=False, ignore_no_item_found=None, only_new_items=False, start_le=False, stop_ge=False, join=False)
+#### range(start, stop, step=None, `*`, peek=False, ignore_no_item_found=None, only_new_items=False, start_le=False, stop_ge=False, join=False)
 
 Enables:
 
@@ -145,7 +145,7 @@ Enables:
 * **Returns:**
   list of items in range (a single joined item if `join`)
 
-#### read(n=None, , peek=None, ignore_no_item_found=None, strict_n=None, blocking=None, timeout=None)
+#### read(n=None, `*`, peek=None, ignore_no_item_found=None, strict_n=None, blocking=None, timeout=None)
 
 Finds an item with a key greater than the last returned item.
 Raise ValueError if no item found with key above last item.
@@ -185,7 +185,7 @@ A dict with important source info set by SourceReader.
 * **Returns:**
   dict
 
-#### tail(, peek=False, ignore_no_item_found=False, only_new_items=False)
+#### tail(`*`, peek=False, ignore_no_item_found=False, only_new_items=False)
 
 Finds the last item in buffer. Raise ValueError if no item found.
 

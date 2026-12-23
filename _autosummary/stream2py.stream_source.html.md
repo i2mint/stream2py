@@ -43,7 +43,7 @@ This will also stop the StreamBuffer. A closed source can be reopened by opening
 >>> reader2.close()  # closing the reader manually
 ```
 
-#### configure_buffer(, maxlen=None, sleep_time_on_read_none_s=None, auto_drop=True)
+#### configure_buffer(`*`, maxlen=None, sleep_time_on_read_none_s=None, auto_drop=True)
 
 Sets custom buffer parameters.
 

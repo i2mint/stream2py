@@ -9,7 +9,7 @@ Second, it is a factory of BufferReaders instances for multiple consumers.
 | [`StreamBuffer`](#stream2py.stream_buffer.StreamBuffer)(source_reader, \*[, maxlen, ...])   | Handles starting and stopping SourceReader and making BufferReaders   |
 |---------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------|
 
-### *class* stream2py.stream_buffer.StreamBuffer(source_reader, , maxlen=100, sleep_time_on_read_none_s=None, auto_drop=True)
+### *class* stream2py.stream_buffer.StreamBuffer(source_reader, `*`, maxlen=100, sleep_time_on_read_none_s=None, auto_drop=True)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
