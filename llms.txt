@@ -23,7 +23,7 @@
 - [stream2py.utility.sorted_collection](_autosummary/stream2py.utility.sorted_collection.html.md): Sequence sorted by a key function.
 - [stream2py.utility.sorted_deque](_autosummary/stream2py.utility.sorted_deque.html.md): Deque sorted by a key function.
 - [stream2py.utility.typing_hints](_autosummary/stream2py.utility.typing_hints.html.md): Typing hints
-- [About this build](about-this-build.html.md): This documentation was built on 2026-12-23 16:29 UTC from commit 9be6289 on branch master, for strea...
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-23 16:38 UTC from commit 2ec9006 on branch master, for strea...
 
 ## Optional
 

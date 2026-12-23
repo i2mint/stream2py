@@ -232,42 +232,44 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="96">
 </span><span data-line="97">        <span class="k">def</span><span class="w"> </span><span class="nf">read</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 </span><span data-line="98">            <span class="n">read_data</span> <span class="o">=</span> <span class="n">read_stream</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">open_instance</span><span class="p">)</span>
-</span><span data-line="99">            <span class="k">if</span> <span class="n">enumerate_data</span><span class="p">:</span>
-</span><span data-line="100">                <span class="n">read_data</span> <span class="o">=</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">read_idx</span><span class="p">,</span> <span class="n">read_data</span><span class="p">)</span>
-</span><span data-line="101">            <span class="bp">self</span><span class="o">.</span><span class="n">read_idx</span> <span class="o">+=</span> <span class="mi">1</span>
-</span><span data-line="102">
-</span><span data-line="103">            <span class="k">return</span> <span class="n">read_data</span>
+</span><span data-line="99">            <span class="k">if</span> <span class="n">read_data</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>  <span class="c1"># no data yet: not an item, so not numbered</span>
+</span><span data-line="100">                <span class="k">return</span> <span class="kc">None</span>
+</span><span data-line="101">            <span class="k">if</span> <span class="n">enumerate_data</span><span class="p">:</span>
+</span><span data-line="102">                <span class="n">read_data</span> <span class="o">=</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">read_idx</span><span class="p">,</span> <span class="n">read_data</span><span class="p">)</span>
+</span><span data-line="103">            <span class="bp">self</span><span class="o">.</span><span class="n">read_idx</span> <span class="o">+=</span> <span class="mi">1</span>
 </span><span data-line="104">
-</span><span data-line="105">        <span class="k">def</span><span class="w"> </span><span class="nf">close</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="106">            <span class="k">if</span> <span class="n">close_stream</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="107">                <span class="n">close_stream</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">open_instance</span><span class="p">)</span>
-</span><span data-line="108">
-</span><span data-line="109">        <span class="nd">@property</span>
-</span><span data-line="110">        <span class="k">def</span><span class="w"> </span><span class="nf">info</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-</span><span data-line="111">            <span class="k">if</span> <span class="n">info</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="112">                <span class="k">return</span> <span class="n">info</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">open_instance</span><span class="p">)</span>
-</span><span data-line="113">            <span class="k">return</span> <span class="p">{</span>
-</span><span data-line="114">                <span class="s2">"open_time"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">open_time</span><span class="p">,</span>
-</span><span data-line="115">                <span class="s2">"open_instance"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">open_instance</span><span class="p">),</span>
-</span><span data-line="116">            <span class="p">}</span>
-</span><span data-line="117">
-</span><span data-line="118">        <span class="k">def</span><span class="w"> </span><span class="nf">key</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">Any</span><span class="p">):</span>
-</span><span data-line="119">            <span class="k">if</span> <span class="n">key</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="120">                <span class="k">return</span> <span class="n">key</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
-</span><span data-line="121">            <span class="k">return</span> <span class="n">data</span>
-</span><span data-line="122">
-</span><span data-line="123">    <span class="n">stream_buffer</span> <span class="o">=</span> <span class="n">StreamBuffer</span><span class="p">(</span>
-</span><span data-line="124">        <span class="n">source_reader</span><span class="o">=</span><span class="n">SimplifiedSourceReader</span><span class="p">(),</span>
-</span><span data-line="125">        <span class="n">maxlen</span><span class="o">=</span><span class="n">maxlen</span><span class="p">,</span>
-</span><span data-line="126">        <span class="n">sleep_time_on_read_none_s</span><span class="o">=</span><span class="n">sleep_time_on_read_none_seconds</span><span class="p">,</span>
-</span><span data-line="127">        <span class="n">auto_drop</span><span class="o">=</span><span class="n">auto_drop</span><span class="p">,</span>
-</span><span data-line="128">    <span class="p">)</span>
-</span><span data-line="129">
-</span><span data-line="130">    <span class="k">try</span><span class="p">:</span>
-</span><span data-line="131">        <span class="n">stream_buffer</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
-</span><span data-line="132">        <span class="k">yield</span> <span class="n">stream_buffer</span>
-</span><span data-line="133">    <span class="k">finally</span><span class="p">:</span>
-</span><span data-line="134">        <span class="n">stream_buffer</span><span class="o">.</span><span class="n">stop</span><span class="p">()</span></div>
+</span><span data-line="105">            <span class="k">return</span> <span class="n">read_data</span>
+</span><span data-line="106">
+</span><span data-line="107">        <span class="k">def</span><span class="w"> </span><span class="nf">close</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="108">            <span class="k">if</span> <span class="n">close_stream</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="109">                <span class="n">close_stream</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">open_instance</span><span class="p">)</span>
+</span><span data-line="110">
+</span><span data-line="111">        <span class="nd">@property</span>
+</span><span data-line="112">        <span class="k">def</span><span class="w"> </span><span class="nf">info</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+</span><span data-line="113">            <span class="k">if</span> <span class="n">info</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="114">                <span class="k">return</span> <span class="n">info</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">open_instance</span><span class="p">)</span>
+</span><span data-line="115">            <span class="k">return</span> <span class="p">{</span>
+</span><span data-line="116">                <span class="s2">"open_time"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">open_time</span><span class="p">,</span>
+</span><span data-line="117">                <span class="s2">"open_instance"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">open_instance</span><span class="p">),</span>
+</span><span data-line="118">            <span class="p">}</span>
+</span><span data-line="119">
+</span><span data-line="120">        <span class="k">def</span><span class="w"> </span><span class="nf">key</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">Any</span><span class="p">):</span>
+</span><span data-line="121">            <span class="k">if</span> <span class="n">key</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="122">                <span class="k">return</span> <span class="n">key</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+</span><span data-line="123">            <span class="k">return</span> <span class="n">data</span>
+</span><span data-line="124">
+</span><span data-line="125">    <span class="n">stream_buffer</span> <span class="o">=</span> <span class="n">StreamBuffer</span><span class="p">(</span>
+</span><span data-line="126">        <span class="n">source_reader</span><span class="o">=</span><span class="n">SimplifiedSourceReader</span><span class="p">(),</span>
+</span><span data-line="127">        <span class="n">maxlen</span><span class="o">=</span><span class="n">maxlen</span><span class="p">,</span>
+</span><span data-line="128">        <span class="n">sleep_time_on_read_none_s</span><span class="o">=</span><span class="n">sleep_time_on_read_none_seconds</span><span class="p">,</span>
+</span><span data-line="129">        <span class="n">auto_drop</span><span class="o">=</span><span class="n">auto_drop</span><span class="p">,</span>
+</span><span data-line="130">    <span class="p">)</span>
+</span><span data-line="131">
+</span><span data-line="132">    <span class="k">try</span><span class="p">:</span>
+</span><span data-line="133">        <span class="n">stream_buffer</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+</span><span data-line="134">        <span class="k">yield</span> <span class="n">stream_buffer</span>
+</span><span data-line="135">    <span class="k">finally</span><span class="p">:</span>
+</span><span data-line="136">        <span class="n">stream_buffer</span><span class="o">.</span><span class="n">stop</span><span class="p">()</span></div>
 
 </span></pre></div>
         </article><button class="back-to-top" type="button">
@@ -296,7 +298,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="../../_static/documentation_options.js?v=2739af5f"></script>
+      <script src="../../_static/documentation_options.js?v=10c12535"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
