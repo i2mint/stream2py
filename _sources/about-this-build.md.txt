@@ -5,17 +5,19 @@ orphan: true
 
 # About this build
 
-This documentation was built on **2026-12-23 16:28 UTC** from commit <a href="https://github.com/i2mint/stream2py/commit/bf719e29f443e1a079732454c5f514aba7d3e341"><code>bf719e2</code></a> on branch <code>master</code>, for **stream2py 1.0.54** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-23 16:29 UTC** from commit <a href="https://github.com/i2mint/stream2py/commit/9be62890409d5d3af7b0a01a4ab9d32c31a8d74c"><code>9be6289</code></a> on branch <code>master</code>, for **stream2py 1.0.55** (from <code>pyproject.toml</code>).
 
-:::{note}
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+:::{warning}
+The documentation and the package may be misaligned:
+
+- The documented version (1.0.55) is behind the latest release on PyPI (1.0.56): `pip install stream2py` gives newer code than these docs describe.
 :::
 
 ## Source
 
 | | |
 |---|---|
-| Commit | <a href="https://github.com/i2mint/stream2py/commit/bf719e29f443e1a079732454c5f514aba7d3e341"><code>bf719e29f443e1a079732454c5f514aba7d3e341</code></a> |
+| Commit | <a href="https://github.com/i2mint/stream2py/commit/9be62890409d5d3af7b0a01a4ab9d32c31a8d74c"><code>9be62890409d5d3af7b0a01a4ab9d32c31a8d74c</code></a> |
 | Branch | <code>master</code> |
 | Tags at this commit | none |
 | Working tree | clean |
@@ -26,9 +28,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 | | |
 |---|---|
 | Repository | <code>i2mint/stream2py</code> |
-| Run | <a href="https://github.com/i2mint/stream2py/actions/runs/51381567255">51381567255</a> |
+| Run | <a href="https://github.com/i2mint/stream2py/actions/runs/51381646322">51381646322</a> |
 | Ref | <code>refs/heads/master</code> |
-| Event commit | <code>f376272780f468e8be90c076d83ab4c7a9ec9969</code> (in the history of the built commit) |
+| Event commit | <code>bf719e29f443e1a079732454c5f514aba7d3e341</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -53,13 +55,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/stream2py/1.0.54/">1.0.54</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/stream2py/1.0.56/">1.0.56</a>, newer than the documented version (1.0.55).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/stream2py && cd stream2py
-git checkout bf719e29f443e1a079732454c5f514aba7d3e341
+git checkout 9be62890409d5d3af7b0a01a4ab9d32c31a8d74c
 pip install "epythet==0.2.28"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
