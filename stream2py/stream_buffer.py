@@ -22,6 +22,9 @@ logger = logging.getLogger(__name__)
 
 DFLT_SLEEP_TIME_ON_READ_NONE_S = 0.3
 DFLT_MAX_LEN = 10000
+# How long stop() waits for the reading thread: a source whose read blocks longer is
+# left to stop at its next turn (it has its own stop event, so a restart is safe)
+DFLT_STOP_JOIN_TIMEOUT_S = 1.0
 
 
 def _overridden(source_reader, name):
@@ -213,8 +216,15 @@ class StreamBuffer:
 
     def stop(self) -> None:
         """Stop reading and close source_reader"""
-        self._stop_event.set()
-        time.sleep(1)
+        if self._stop_event is not None:
+            self._stop_event.set()
+        thread = self._read_to_buffer_thread
+        if (
+            thread is not None
+            and thread.is_alive()
+            and thread is not threading.current_thread()
+        ):
+            thread.join(DFLT_STOP_JOIN_TIMEOUT_S)
         self._next_reader = None
 
     def mk_reader(self, **read_kwargs) -> BufferReader:
@@ -280,26 +290,29 @@ class StreamBuffer:
 
     enter, exit = __enter__, __exit__
 
-    def _run(self) -> None:
+    def _run(self, stop_event: threading.Event, source_buffer: "_SourceBuffer") -> None:
+        # this run's own stop event and buffer: a restart makes new ones, so a read that
+        # outlives its run's stop neither keeps the thread going nor fills the new buffer
         try:
-            while not self._stop_event.is_set():
+            while not stop_event.is_set():
                 # check if buffer is full and skip read or append
-                if self.auto_drop is True or len(self.source_buffer) < self._maxlen:
+                if self.auto_drop is True or len(source_buffer) < self._maxlen:
                     data = self.source_reader.read()
                 else:
                     data = None
 
-                if data is not None:
-                    self.source_buffer.append(data)
-                else:
+                if data is not None and not stop_event.is_set():
+                    source_buffer.append(data)
+                elif data is None:
                     time.sleep(self._sleep_time_on_read_none_s)
         finally:
-            if not self._stop_event.is_set():
-                self._stop_event.set()
-            try:
-                self.source_reader.close()
-            except Exception as e:
-                logger.error(e)
+            if not stop_event.is_set():
+                stop_event.set()
+            if stop_event is self._stop_event:  # a later run has reopened the source
+                try:
+                    self.source_reader.close()
+                except Exception as e:
+                    logger.error(e)
 
     def _set_read_to_buffer_thread_and_source_buffer(self) -> None:
         """Initialize source and buffer
@@ -307,7 +320,7 @@ class StreamBuffer:
         if self._stop_event and not self._stop_event.is_set():
             self.stop()
         self.source_buffer = None
-        self._read_to_buffer_thread = threading.Thread(target=self._run, daemon=True)
+        self._read_to_buffer_thread = None  # made by _open, with this run's buffer
         self._stop_event = threading.Event()
 
     def _open(self) -> None:
@@ -325,6 +338,9 @@ class StreamBuffer:
             ),
             join_items=_overridden(self.source_reader, "join_items"),
             slice_item=_overridden(self.source_reader, "slice_item"),
+        )
+        self._read_to_buffer_thread = threading.Thread(
+            target=self._run, args=(self._stop_event, self.source_buffer), daemon=True
         )
 
     # def _mk_contextualized_iterator(self):
