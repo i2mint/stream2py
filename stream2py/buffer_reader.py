@@ -8,7 +8,7 @@ __all__ = ["BufferReader"]
 from contextlib import suppress
 import threading
 import time
-from typing import Callable, Union
+from typing import Optional, Callable, Union
 
 from stream2py.utility.locked_sorted_deque import RWLockSortedDeque
 
@@ -81,8 +81,9 @@ class BufferReader:
     True
     """
 
-    onclose: Callable
-    onopen: Callable
+    # Set by the stream source that made the reader; a reader made directly has none
+    onclose: Optional[Callable] = None
+    onopen: Optional[Callable] = None
 
     def __init__(
         self,
