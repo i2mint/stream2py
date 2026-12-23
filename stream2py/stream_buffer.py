@@ -22,8 +22,9 @@ logger = logging.getLogger(__name__)
 
 DFLT_SLEEP_TIME_ON_READ_NONE_S = 0.3
 DFLT_MAX_LEN = 10000
-# How long stop() waits for the reading thread: a source whose read blocks longer is
-# left to stop at its next turn (it has its own stop event, so a restart is safe)
+# How long stop() and start() wait for the reading thread: a source whose read blocks
+# longer is left to stop at its next turn (it has its own stop event), and start()
+# refuses to reopen the source until it has
 DFLT_STOP_JOIN_TIMEOUT_S = 1.0
 
 
@@ -210,6 +211,11 @@ class StreamBuffer:
         with self.start_lock:
             if self._stop_event and not self._stop_event.is_set():
                 self.stop()
+            if self._join_run():  # its source is still open: one open, one close
+                raise RuntimeError(
+                    "The previous run is still reading from the source (its read has "
+                    "not returned since stop()); start again once it has ended."
+                )
             self._set_read_to_buffer_thread_and_source_buffer()
             self._open()
             self._read_to_buffer_thread.start()
@@ -218,14 +224,16 @@ class StreamBuffer:
         """Stop reading and close source_reader"""
         if self._stop_event is not None:
             self._stop_event.set()
-        thread = self._read_to_buffer_thread
-        if (
-            thread is not None
-            and thread.is_alive()
-            and thread is not threading.current_thread()
-        ):
-            thread.join(DFLT_STOP_JOIN_TIMEOUT_S)
+        self._join_run()
         self._next_reader = None
+
+    def _join_run(self) -> bool:
+        """Wait (a bounded time) for the reading thread to end; True if it still runs."""
+        thread = self._read_to_buffer_thread
+        if thread is None or thread is threading.current_thread():
+            return False
+        thread.join(DFLT_STOP_JOIN_TIMEOUT_S)
+        return thread.is_alive()
 
     def mk_reader(self, **read_kwargs) -> BufferReader:
         """Makes a BufferReader instance for the currently running  StreamBuffer.
@@ -301,10 +309,10 @@ class StreamBuffer:
                 else:
                     data = None
 
-                if data is not None and not stop_event.is_set():
+                if data is not None:
                     source_buffer.append(data)
-                elif data is None:
-                    time.sleep(self._sleep_time_on_read_none_s)
+                else:
+                    stop_event.wait(self._sleep_time_on_read_none_s)
         finally:
             if not stop_event.is_set():
                 stop_event.set()
