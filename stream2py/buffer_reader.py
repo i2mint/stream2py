@@ -418,9 +418,10 @@ class BufferReader:
             stops. When it runs out, returns None (as when the stream stops).
         :return: next item or list of next items if n > 1
         """
-        n, ignore_no_item_found, strict_n = defaulted_values(
+        n, peek, ignore_no_item_found, strict_n = defaulted_values(
             dict(
                 n=n,
+                peek=peek,
                 ignore_no_item_found=ignore_no_item_found,
                 strict_n=strict_n,
             ),
@@ -477,7 +478,7 @@ class BufferReader:
             if n > 1:
                 i = reader.index(next_item)
                 j = i + n
-                if strict_n and j >= len(reader):
+                if strict_n and j > len(reader):  # fewer than n items from i on
                     raise ValueError(
                         f"Number of items found is less than n: strict_n={strict_n}, n={n}"
                     )
