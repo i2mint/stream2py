@@ -22,6 +22,10 @@ logger = logging.getLogger(__name__)
 
 DFLT_SLEEP_TIME_ON_READ_NONE_S = 0.3
 DFLT_MAX_LEN = 10000
+# How long stop() and start() wait for the reading thread: a source whose read blocks
+# longer is left to stop at its next turn (it has its own stop event), and start()
+# refuses to reopen the source until it has
+DFLT_STOP_JOIN_TIMEOUT_S = 1.0
 
 
 def _overridden(source_reader, name):
@@ -207,15 +211,31 @@ class StreamBuffer:
         with self.start_lock:
             if self._stop_event and not self._stop_event.is_set():
                 self.stop()
+            if self._join_run():  # its source is still open: one open, one close
+                raise RuntimeError(
+                    "The previous run is still reading from the source (its read has "
+                    "not returned since stop()); start again once it has ended."
+                )
             self._set_read_to_buffer_thread_and_source_buffer()
             self._open()
             self._read_to_buffer_thread.start()
 
     def stop(self) -> None:
         """Stop reading and close source_reader"""
-        self._stop_event.set()
-        time.sleep(1)
+        if self._stop_event is not None:
+            self._stop_event.set()
+        self._join_run()
         self._next_reader = None
+
+    def _join_run(self) -> bool:
+        """Wait (a bounded time) for the reading thread to end; True if it still runs."""
+        thread = self._read_to_buffer_thread
+        if thread is None or thread.ident is None:  # none, or not started yet
+            return False
+        if thread is threading.current_thread():
+            return False
+        thread.join(DFLT_STOP_JOIN_TIMEOUT_S)
+        return thread.is_alive()
 
     def mk_reader(self, **read_kwargs) -> BufferReader:
         """Makes a BufferReader instance for the currently running  StreamBuffer.
@@ -280,26 +300,29 @@ class StreamBuffer:
 
     enter, exit = __enter__, __exit__
 
-    def _run(self) -> None:
+    def _run(self, stop_event: threading.Event, source_buffer: "_SourceBuffer") -> None:
+        # this run's own stop event and buffer: a restart makes new ones, so a read that
+        # outlives its run's stop neither keeps the thread going nor fills the new buffer
         try:
-            while not self._stop_event.is_set():
+            while not stop_event.is_set():
                 # check if buffer is full and skip read or append
-                if self.auto_drop is True or len(self.source_buffer) < self._maxlen:
+                if self.auto_drop is True or len(source_buffer) < self._maxlen:
                     data = self.source_reader.read()
                 else:
                     data = None
 
                 if data is not None:
-                    self.source_buffer.append(data)
+                    source_buffer.append(data)
                 else:
-                    time.sleep(self._sleep_time_on_read_none_s)
+                    stop_event.wait(self._sleep_time_on_read_none_s)
         finally:
-            if not self._stop_event.is_set():
-                self._stop_event.set()
-            try:
-                self.source_reader.close()
-            except Exception as e:
-                logger.error(e)
+            if not stop_event.is_set():
+                stop_event.set()
+            if stop_event is self._stop_event:  # a later run has reopened the source
+                try:
+                    self.source_reader.close()
+                except Exception as e:
+                    logger.error(e)
 
     def _set_read_to_buffer_thread_and_source_buffer(self) -> None:
         """Initialize source and buffer
@@ -307,7 +330,7 @@ class StreamBuffer:
         if self._stop_event and not self._stop_event.is_set():
             self.stop()
         self.source_buffer = None
-        self._read_to_buffer_thread = threading.Thread(target=self._run, daemon=True)
+        self._read_to_buffer_thread = None  # made by _open, with this run's buffer
         self._stop_event = threading.Event()
 
     def _open(self) -> None:
@@ -325,6 +348,9 @@ class StreamBuffer:
             ),
             join_items=_overridden(self.source_reader, "join_items"),
             slice_item=_overridden(self.source_reader, "slice_item"),
+        )
+        self._read_to_buffer_thread = threading.Thread(
+            target=self._run, args=(self._stop_event, self.source_buffer), daemon=True
         )
 
     # def _mk_contextualized_iterator(self):
