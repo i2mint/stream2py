@@ -55,12 +55,14 @@ def test_a_slow_source_stops_with_its_own_run(monkeypatch):
     # its read is still blocked: no reopening of the source under it
     with pytest.raises(RuntimeError, match="still reading"):
         buffer.start()
+    old_buffer = buffer.source_buffer
     source.release.set()
     old_thread.join(2)
     assert not old_thread.is_alive()  # it saw its own stop
     assert source.reads_by_first == 1 and source.closes == 1
     buffer.start()  # now it can
-    assert len(buffer.source_buffer) == 0  # the late item stayed with its own run
+    assert len(old_buffer) == 1  # the late item stayed with its own run
+    assert len(buffer.source_buffer) == 0
     buffer.stop()
     assert source.opens == source.closes == 2
 
@@ -81,3 +83,28 @@ def test_stop_returns_once_the_thread_has_ended(monkeypatch):
     calls.clear()
     buffer.__exit__(None, None, None)  # stopping a stopped buffer: nothing to wait for
     assert 1 not in calls
+
+
+def test_stop_wakes_a_long_sleep_on_none():
+    class _Nothing(SourceReader):
+        def open(self):
+            pass
+
+        def read(self):
+            return None
+
+        def close(self):
+            pass
+
+        def key(self, data):
+            return data
+
+    buffer = StreamBuffer(
+        source_reader=_Nothing(), maxlen=10, sleep_time_on_read_none_s=30
+    )
+    buffer.start()
+    time.sleep(0.05)
+    started = time.monotonic()
+    buffer.stop()
+    assert time.monotonic() - started < 0.9
+    assert not buffer._read_to_buffer_thread.is_alive()

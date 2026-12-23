@@ -230,7 +230,9 @@ class StreamBuffer:
     def _join_run(self) -> bool:
         """Wait (a bounded time) for the reading thread to end; True if it still runs."""
         thread = self._read_to_buffer_thread
-        if thread is None or thread is threading.current_thread():
+        if thread is None or thread.ident is None:  # none, or not started yet
+            return False
+        if thread is threading.current_thread():
             return False
         thread.join(DFLT_STOP_JOIN_TIMEOUT_S)
         return thread.is_alive()
