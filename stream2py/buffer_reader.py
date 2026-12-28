@@ -154,6 +154,7 @@ class BufferReader:
     def __iter__(self):
         """Iterate over the items."""
         while True:
+            stopped = self.is_stopped  # looked at before the read, which drains
             try:
                 _next = next(self)
             except StopIteration:
@@ -162,6 +163,8 @@ class BufferReader:
 
             if _next is not None:
                 yield _next
+            elif stopped:
+                return
             else:
                 # Let next() drain any final items before ending the iteration.
                 self._stop_event.wait(self._sleep_time_on_iter_none_s)
@@ -445,6 +448,7 @@ class BufferReader:
         if blocking is True:
             deadline = None if timeout is None else time.monotonic() + timeout
             while True:
+                stopped = self.is_stopped  # before the read: no last item is missed
                 _read = self.read(
                     n,
                     peek=peek,
@@ -454,7 +458,7 @@ class BufferReader:
                 )
                 if _read is not None:
                     return _read
-                elif self.is_stopped:
+                elif stopped:
                     return None
                 elif deadline is None:
                     time.sleep(self._sleep_time_on_iter_none_s)

@@ -16,6 +16,12 @@ from stream2py.utility.typing_hints import ComparableType
 class SourceReader(Source, metaclass=ABCMeta):
     """(deprecated) Abstract class interface to be used by StreamBuffer.
 
+    A source that can end sets its ``is_exhausted`` attribute to ``True`` (that very
+    value) when ``read`` returns ``None`` for "nothing more", rather than for "nothing
+    yet". ``StreamBuffer`` then closes the source, and its readers end once they have
+    given what is left. ``open`` should set it back to ``False`` if the source can be
+    read again. Iterating over the source itself does not look at it.
+
     >>> from stream2py import SourceReader
     >>>
     >>> class SimpleCounterString(SourceReader):
@@ -77,9 +83,7 @@ class SourceReader(Source, metaclass=ABCMeta):
 
     _sleep_time_on_iter_none_s = 0.001
     _closed = True  # SourceReader starts in closed state
-    # Finite sources can set this flag when read() returns None at end of input.
-    # Reset it in open() if the source can be read again.
-    is_exhausted: bool = False
+    is_exhausted: bool = False  # see the class docstring
 
     def __iter__(self):
         """Iterate over the items."""
