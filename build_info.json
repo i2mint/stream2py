@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-28T06:07:22Z",
+  "built_at": "2026-12-28T06:15:17Z",
   "package": {
     "name": "stream2py",
-    "version": "1.0.57",
+    "version": "1.0.58",
     "display_name": "stream2py",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "a1f303b7e6bf3c4552c121c4769ac9023a533fd6",
-    "short_commit": "a1f303b",
+    "commit": "08a8de745e981613f04be6cc2a76b6bbee59b78c",
+    "short_commit": "08a8de7",
     "branch": "master",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/i2mint/stream2py",
-    "commit_url": "https://github.com/i2mint/stream2py/commit/a1f303b7e6bf3c4552c121c4769ac9023a533fd6",
+    "commit_url": "https://github.com/i2mint/stream2py/commit/08a8de745e981613f04be6cc2a76b6bbee59b78c",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "i2mint/stream2py",
-    "sha": "a1f303b7e6bf3c4552c121c4769ac9023a533fd6",
+    "sha": "08a8de745e981613f04be6cc2a76b6bbee59b78c",
     "sha_in_history": true,
     "ref": "refs/heads/master",
     "ref_name": "master",
-    "run_id": "52236613167",
-    "run_url": "https://github.com/i2mint/stream2py/actions/runs/52236613167",
+    "run_id": "52237617188",
+    "run_url": "https://github.com/i2mint/stream2py/actions/runs/52237617188",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -60,11 +60,11 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "1.0.57",
+    "latest": "1.0.58",
     "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/i2mint/stream2py && cd stream2py\ngit checkout a1f303b7e6bf3c4552c121c4769ac9023a533fd6\npip install \"epythet==0.2.36\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/i2mint/stream2py && cd stream2py\ngit checkout 08a8de745e981613f04be6cc2a76b6bbee59b78c\npip install \"epythet==0.2.36\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": true,

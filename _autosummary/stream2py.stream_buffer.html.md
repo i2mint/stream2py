@@ -108,6 +108,12 @@ A dict with important source info set by SourceReader.
 
 Open and start reading from source_reader into buffer
 
+Not to be called by the source itself, from its `read` or `close`: they run
+in the reading thread, whose run has to end before another one can start.
+
+* **Raises:**
+  [**RuntimeError**](https://docs.python.org/3/builtins/exceptions.html#RuntimeError) – if called from the reading thread, or if the previous run
+  is still reading from the source
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 

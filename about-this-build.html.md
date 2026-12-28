@@ -1,6 +1,6 @@
 # About this build
 
-This documentation was built on **2026-12-28 06:07 UTC** from commit a1f303b on branch master, for **stream2py 1.0.57** (from pyproject.toml).
+This documentation was built on **2026-12-28 06:15 UTC** from commit 08a8de7 on branch master, for **stream2py 1.0.58** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -9,7 +9,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | a1f303b7e6bf3c4552c121c4769ac9023a533fd6 |
+| Commit              | 08a8de745e981613f04be6cc2a76b6bbee59b78c |
 | Branch              | master                                   |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -20,9 +20,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/stream2py                                                              |
-| Run          | 52236613167                                                                   |
+| Run          | 52237617188                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | a1f303b7e6bf3c4552c121c4769ac9023a533fd6 (in the history of the built commit) |
+| Event commit | 08a8de745e981613f04be6cc2a76b6bbee59b78c (in the history of the built commit) |
 
 ## Tools
 
@@ -47,13 +47,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 1.0.57, the same as the documented version.
+Latest release: 1.0.58, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/stream2py && cd stream2py
-git checkout a1f303b7e6bf3c4552c121c4769ac9023a533fd6
+git checkout 08a8de745e981613f04be6cc2a76b6bbee59b78c
 pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
