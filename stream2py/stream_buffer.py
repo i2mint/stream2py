@@ -308,13 +308,13 @@ class StreamBuffer:
                 # check if buffer is full and skip read or append
                 if self.auto_drop is True or len(source_buffer) < self._maxlen:
                     data = self.source_reader.read()
-                else:
-                    data = None
-
-                if data is not None:
-                    source_buffer.append(data)
-                else:
-                    stop_event.wait(self._sleep_time_on_read_none_s)
+                    if data is not None:
+                        source_buffer.append(data)
+                        continue
+                    # Only a real read can signal EOF. A full buffer just pauses reads.
+                    if getattr(self.source_reader, "is_exhausted", False) is True:
+                        break
+                stop_event.wait(self._sleep_time_on_read_none_s)
         finally:
             if not stop_event.is_set():
                 stop_event.set()
@@ -332,6 +332,7 @@ class StreamBuffer:
         self.source_buffer = None
         self._read_to_buffer_thread = None  # made by _open, with this run's buffer
         self._stop_event = threading.Event()
+        self._next_reader = None  # an exhausted run may have ended without stop()
 
     def _open(self) -> None:
         """First thing called after start/run

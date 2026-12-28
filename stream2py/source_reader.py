@@ -77,6 +77,9 @@ class SourceReader(Source, metaclass=ABCMeta):
 
     _sleep_time_on_iter_none_s = 0.001
     _closed = True  # SourceReader starts in closed state
+    # Finite sources can set this flag when read() returns None at end of input.
+    # Reset it in open() if the source can be read again.
+    is_exhausted: bool = False
 
     def __iter__(self):
         """Iterate over the items."""
