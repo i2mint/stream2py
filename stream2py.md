@@ -1,4 +1,4 @@
-> built 2026-12-23 16:38 UTC from 2ec9006 (master) · stream2py 1.0.56. Details: build_info.json
+> built 2026-12-28 06:07 UTC from a1f303b (master) · stream2py 1.0.57. Details: build_info.json
 
 # index.html.md
 
@@ -592,11 +592,13 @@ Helper Function to construct a SourceReader and StreamBuffer in one
 Example of usage:
 
 ```default
+from itertools import islice
 from stream2py.simply import mk_stream_buffer
 
-counter = iter(range(10))
+values = range(10)
+counter = iter(values)
 with mk_stream_buffer(
-    read_stream=lambda open_inst: next(counter),
+    read_stream=lambda open_inst: next(counter, None),
     open_stream=lambda: print('open'),
     close_stream=lambda open_inst: print('close'),
     auto_drop=False,
@@ -604,7 +606,9 @@ with mk_stream_buffer(
 ) as count_stream_buffer:
     count_reader = count_stream_buffer.mk_reader()
     print(f'start reading {count_reader.source_reader_info}')
-    for i in count_reader:
+    # None doesn't end iteration. Read the known number of items,
+    # then leave the with block to stop the background reader.
+    for i in islice(count_reader, len(values)):
         # do stuff with read data
         print(i)
         if count_stream_buffer.auto_drop is False:
@@ -642,7 +646,9 @@ with mk_stream_buffer(
 ```
 
 * **Parameters:**
-  * **read_stream** ([`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[[`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]], [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]]) – takes open instance and returns the next read item
+  * **read_stream** ([`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[[`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]], [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]]) – takes open instance and returns the next read item.
+    None means “no data yet”: the buffer retries the read. Even if None
+    is a source value, it is never buffered and consumes no sequence number.
   * **open_stream** ([`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[], [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]]) – open stream and return an open instance such as a file descriptor
   * **close_stream** ([`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[[`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]], [`None`](https://docs.python.org/3/builtins/constants.html#None)]) – take open instance and close the instance
   * **info** ([`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[[`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]], [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]) – dict help in describing the instance
@@ -1908,18 +1914,16 @@ Protocol for keys that support `<` and `>`.
 
 # About this build
 
-This documentation was built on **2026-12-23 16:38 UTC** from commit 2ec9006 on branch master, for **stream2py 1.0.56** (from pyproject.toml).
+This documentation was built on **2026-12-28 06:07 UTC** from commit a1f303b on branch master, for **stream2py 1.0.57** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (1.0.56) is behind the latest release on PyPI (1.0.57): `pip install stream2py` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 2ec90061ed1d6782964db34b951b628bcc6b48cf |
+| Commit              | a1f303b7e6bf3c4552c121c4769ac9023a533fd6 |
 | Branch              | master                                   |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -1930,15 +1934,15 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/stream2py                                                              |
-| Run          | 51383715652                                                                   |
+| Run          | 52236613167                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | 2ec90061ed1d6782964db34b951b628bcc6b48cf (in the history of the built commit) |
+| Event commit | a1f303b7e6bf3c4552c121c4769ac9023a533fd6 (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.28  |
+| epythet  | 0.2.36  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -1957,14 +1961,14 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 1.0.57, newer than the documented version (1.0.56).
+Latest release: 1.0.57, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/stream2py && cd stream2py
-git checkout 2ec90061ed1d6782964db34b951b628bcc6b48cf
-pip install "epythet==0.2.28"
+git checkout a1f303b7e6bf3c4552c121c4769ac9023a533fd6
+pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

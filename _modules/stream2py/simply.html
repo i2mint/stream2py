@@ -140,136 +140,142 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="6">
 </span><span data-line="7"><span class="sd">::</span>
 </span><span data-line="8">
-</span><span data-line="9"><span class="sd">    from stream2py.simply import mk_stream_buffer</span>
-</span><span data-line="10">
-</span><span data-line="11"><span class="sd">    counter = iter(range(10))</span>
-</span><span data-line="12"><span class="sd">    with mk_stream_buffer(</span>
-</span><span data-line="13"><span class="sd">        read_stream=lambda open_inst: next(counter),</span>
-</span><span data-line="14"><span class="sd">        open_stream=lambda: print('open'),</span>
-</span><span data-line="15"><span class="sd">        close_stream=lambda open_inst: print('close'),</span>
-</span><span data-line="16"><span class="sd">        auto_drop=False,</span>
-</span><span data-line="17"><span class="sd">        maxlen=2,</span>
-</span><span data-line="18"><span class="sd">    ) as count_stream_buffer:</span>
-</span><span data-line="19"><span class="sd">        count_reader = count_stream_buffer.mk_reader()</span>
-</span><span data-line="20"><span class="sd">        print(f'start reading {count_reader.source_reader_info}')</span>
-</span><span data-line="21"><span class="sd">        for i in count_reader:</span>
-</span><span data-line="22"><span class="sd">            # do stuff with read data</span>
-</span><span data-line="23"><span class="sd">            print(i)</span>
-</span><span data-line="24"><span class="sd">            if count_stream_buffer.auto_drop is False:</span>
-</span><span data-line="25"><span class="sd">                count_stream_buffer.drop()</span>
-</span><span data-line="26">
-</span><span data-line="27"><span class="sd">        print('done reading')</span>
-</span><span data-line="28">
-</span><span data-line="29"><span class="sd">"""</span>
+</span><span data-line="9"><span class="sd">    from itertools import islice</span>
+</span><span data-line="10"><span class="sd">    from stream2py.simply import mk_stream_buffer</span>
+</span><span data-line="11">
+</span><span data-line="12"><span class="sd">    values = range(10)</span>
+</span><span data-line="13"><span class="sd">    counter = iter(values)</span>
+</span><span data-line="14"><span class="sd">    with mk_stream_buffer(</span>
+</span><span data-line="15"><span class="sd">        read_stream=lambda open_inst: next(counter, None),</span>
+</span><span data-line="16"><span class="sd">        open_stream=lambda: print('open'),</span>
+</span><span data-line="17"><span class="sd">        close_stream=lambda open_inst: print('close'),</span>
+</span><span data-line="18"><span class="sd">        auto_drop=False,</span>
+</span><span data-line="19"><span class="sd">        maxlen=2,</span>
+</span><span data-line="20"><span class="sd">    ) as count_stream_buffer:</span>
+</span><span data-line="21"><span class="sd">        count_reader = count_stream_buffer.mk_reader()</span>
+</span><span data-line="22"><span class="sd">        print(f'start reading {count_reader.source_reader_info}')</span>
+</span><span data-line="23"><span class="sd">        # None doesn't end iteration. Read the known number of items,</span>
+</span><span data-line="24"><span class="sd">        # then leave the with block to stop the background reader.</span>
+</span><span data-line="25"><span class="sd">        for i in islice(count_reader, len(values)):</span>
+</span><span data-line="26"><span class="sd">            # do stuff with read data</span>
+</span><span data-line="27"><span class="sd">            print(i)</span>
+</span><span data-line="28"><span class="sd">            if count_stream_buffer.auto_drop is False:</span>
+</span><span data-line="29"><span class="sd">                count_stream_buffer.drop()</span>
 </span><span data-line="30">
-</span><span data-line="31"><span class="kn">import</span><span class="w"> </span><span class="nn">contextlib</span>
-</span><span data-line="32"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Optional</span>
-</span><span data-line="33">
-</span><span data-line="34"><span class="kn">from</span><span class="w"> </span><span class="nn">stream2py</span><span class="w"> </span><span class="kn">import</span> <span class="n">SourceReader</span><span class="p">,</span> <span class="n">StreamBuffer</span>
-</span><span data-line="35"><span class="kn">from</span><span class="w"> </span><span class="nn">stream2py.utility.typing_hints</span><span class="w"> </span><span class="kn">import</span> <span class="n">ComparableType</span><span class="p">,</span> <span class="n">OpenInstance</span>
-</span><span data-line="36">
+</span><span data-line="31"><span class="sd">        print('done reading')</span>
+</span><span data-line="32">
+</span><span data-line="33"><span class="sd">"""</span>
+</span><span data-line="34">
+</span><span data-line="35"><span class="kn">import</span><span class="w"> </span><span class="nn">contextlib</span>
+</span><span data-line="36"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Optional</span>
 </span><span data-line="37">
+</span><span data-line="38"><span class="kn">from</span><span class="w"> </span><span class="nn">stream2py</span><span class="w"> </span><span class="kn">import</span> <span class="n">SourceReader</span><span class="p">,</span> <span class="n">StreamBuffer</span>
+</span><span data-line="39"><span class="kn">from</span><span class="w"> </span><span class="nn">stream2py.utility.typing_hints</span><span class="w"> </span><span class="kn">import</span> <span class="n">ComparableType</span><span class="p">,</span> <span class="n">OpenInstance</span>
+</span><span data-line="40">
+</span><span data-line="41">
 <div class="viewcode-block" id="mk_stream_buffer">
 <a class="viewcode-back" href="../../_autosummary/stream2py.simply.html#stream2py.simply.mk_stream_buffer">[docs]</a>
-</span><span data-line="38"><span class="nd">@contextlib</span><span class="o">.</span><span class="n">contextmanager</span>
-</span><span data-line="39"><span class="k">def</span><span class="w"> </span><span class="nf">mk_stream_buffer</span><span class="p">(</span>
-</span><span data-line="40">    <span class="n">read_stream</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">OpenInstance</span><span class="p">],</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Any</span><span class="p">]],</span>
-</span><span data-line="41">    <span class="n">open_stream</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[],</span> <span class="n">OpenInstance</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="42">    <span class="n">close_stream</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">OpenInstance</span><span class="p">],</span> <span class="kc">None</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="43">    <span class="n">info</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">OpenInstance</span><span class="p">],</span> <span class="nb">dict</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="44">    <span class="n">key</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="n">ComparableType</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="45">    <span class="n">maxlen</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="mi">100</span><span class="p">,</span>
-</span><span data-line="46">    <span class="n">sleep_time_on_read_none_seconds</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="47">    <span class="n">auto_drop</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-</span><span data-line="48">    <span class="n">enumerate_data</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-</span><span data-line="49"><span class="p">):</span>
-</span><span data-line="50"><span class="w">    </span><span class="sd">"""Helper Function to construct a SourceReader and StreamBuffer in one</span>
-</span><span data-line="51">
-</span><span data-line="52"><span class="sd">    ::</span>
-</span><span data-line="53">
-</span><span data-line="54"><span class="sd">        from time import sleep</span>
-</span><span data-line="55"><span class="sd">        from stream2py import mk_stream_buffer</span>
-</span><span data-line="56">
-</span><span data-line="57"><span class="sd">        # download txt from: https://www.gutenberg.org/cache/epub/1524/pg1524.txt</span>
-</span><span data-line="58"><span class="sd">        FILE = 'hamlet.txt'</span>
-</span><span data-line="59"><span class="sd">        with mk_stream_buffer(</span>
-</span><span data-line="60"><span class="sd">            read_stream=lambda open_inst: next(open_inst, None),</span>
-</span><span data-line="61"><span class="sd">            open_stream=lambda: open(FILE, 'rt'),</span>
-</span><span data-line="62"><span class="sd">            close_stream=lambda open_inst: open_inst.close(),</span>
-</span><span data-line="63"><span class="sd">            key=lambda read_data: read_data[0],</span>
-</span><span data-line="64"><span class="sd">            maxlen=None,</span>
-</span><span data-line="65"><span class="sd">        ) as stream_buffer:</span>
-</span><span data-line="66"><span class="sd">            buffer_reader = stream_buffer.mk_reader()</span>
-</span><span data-line="67"><span class="sd">            sleep(1)</span>
-</span><span data-line="68"><span class="sd">            # do stuff with buffer_reader</span>
-</span><span data-line="69"><span class="sd">            print(buffer_reader.range(start=40, stop=50))</span>
-</span><span data-line="70">
-</span><span data-line="71"><span class="sd">    :param read_stream: takes open instance and returns the next read item</span>
-</span><span data-line="72"><span class="sd">    :param open_stream: open stream and return an open instance such as a file descriptor</span>
-</span><span data-line="73"><span class="sd">    :param close_stream: take open instance and close the instance</span>
-</span><span data-line="74"><span class="sd">    :param info: dict help in describing the instance</span>
-</span><span data-line="75"><span class="sd">    :param key: sort key for read items</span>
-</span><span data-line="76"><span class="sd">    :param maxlen: max read items to keep in buffer window</span>
-</span><span data-line="77"><span class="sd">    :param sleep_time_on_read_none_seconds: time to wait if data is not ready to be read</span>
-</span><span data-line="78"><span class="sd">    :param auto_drop: False is useful when data can be read independent of time and will quickly</span>
-</span><span data-line="79"><span class="sd">        overflow the buffer maxlen before data is consumed. StreamBuffer.drop() must be called to</span>
-</span><span data-line="80"><span class="sd">        continue reading after buffer has filled up. Default True.</span>
-</span><span data-line="81"><span class="sd">    :param enumerate_data: wrap read data in an enumerated tuple. Default True.</span>
-</span><span data-line="82"><span class="sd">    :return:</span>
-</span><span data-line="83"><span class="sd">    """</span>
-</span><span data-line="84">
-</span><span data-line="85">    <span class="k">class</span><span class="w"> </span><span class="nc">SimplifiedSourceReader</span><span class="p">(</span><span class="n">SourceReader</span><span class="p">):</span>
-</span><span data-line="86">        <span class="n">open_instance</span><span class="p">:</span> <span class="n">OpenInstance</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span data-line="87">        <span class="n">open_time</span> <span class="o">=</span> <span class="mi">0</span>
-</span><span data-line="88">        <span class="n">sleep_time_on_read_none_s</span> <span class="o">=</span> <span class="n">sleep_time_on_read_none_seconds</span>
-</span><span data-line="89">        <span class="n">read_idx</span> <span class="o">=</span> <span class="mi">0</span>
+</span><span data-line="42"><span class="nd">@contextlib</span><span class="o">.</span><span class="n">contextmanager</span>
+</span><span data-line="43"><span class="k">def</span><span class="w"> </span><span class="nf">mk_stream_buffer</span><span class="p">(</span>
+</span><span data-line="44">    <span class="n">read_stream</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">OpenInstance</span><span class="p">],</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Any</span><span class="p">]],</span>
+</span><span data-line="45">    <span class="n">open_stream</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[],</span> <span class="n">OpenInstance</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="46">    <span class="n">close_stream</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">OpenInstance</span><span class="p">],</span> <span class="kc">None</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="47">    <span class="n">info</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">OpenInstance</span><span class="p">],</span> <span class="nb">dict</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="48">    <span class="n">key</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="n">ComparableType</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="49">    <span class="n">maxlen</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="mi">100</span><span class="p">,</span>
+</span><span data-line="50">    <span class="n">sleep_time_on_read_none_seconds</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="51">    <span class="n">auto_drop</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+</span><span data-line="52">    <span class="n">enumerate_data</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+</span><span data-line="53"><span class="p">):</span>
+</span><span data-line="54"><span class="w">    </span><span class="sd">"""Helper Function to construct a SourceReader and StreamBuffer in one</span>
+</span><span data-line="55">
+</span><span data-line="56"><span class="sd">    ::</span>
+</span><span data-line="57">
+</span><span data-line="58"><span class="sd">        from time import sleep</span>
+</span><span data-line="59"><span class="sd">        from stream2py import mk_stream_buffer</span>
+</span><span data-line="60">
+</span><span data-line="61"><span class="sd">        # download txt from: https://www.gutenberg.org/cache/epub/1524/pg1524.txt</span>
+</span><span data-line="62"><span class="sd">        FILE = 'hamlet.txt'</span>
+</span><span data-line="63"><span class="sd">        with mk_stream_buffer(</span>
+</span><span data-line="64"><span class="sd">            read_stream=lambda open_inst: next(open_inst, None),</span>
+</span><span data-line="65"><span class="sd">            open_stream=lambda: open(FILE, 'rt'),</span>
+</span><span data-line="66"><span class="sd">            close_stream=lambda open_inst: open_inst.close(),</span>
+</span><span data-line="67"><span class="sd">            key=lambda read_data: read_data[0],</span>
+</span><span data-line="68"><span class="sd">            maxlen=None,</span>
+</span><span data-line="69"><span class="sd">        ) as stream_buffer:</span>
+</span><span data-line="70"><span class="sd">            buffer_reader = stream_buffer.mk_reader()</span>
+</span><span data-line="71"><span class="sd">            sleep(1)</span>
+</span><span data-line="72"><span class="sd">            # do stuff with buffer_reader</span>
+</span><span data-line="73"><span class="sd">            print(buffer_reader.range(start=40, stop=50))</span>
+</span><span data-line="74">
+</span><span data-line="75"><span class="sd">    :param read_stream: takes open instance and returns the next read item.</span>
+</span><span data-line="76"><span class="sd">        None means "no data yet": the buffer retries the read. Even if None</span>
+</span><span data-line="77"><span class="sd">        is a source value, it is never buffered and consumes no sequence number.</span>
+</span><span data-line="78"><span class="sd">    :param open_stream: open stream and return an open instance such as a file descriptor</span>
+</span><span data-line="79"><span class="sd">    :param close_stream: take open instance and close the instance</span>
+</span><span data-line="80"><span class="sd">    :param info: dict help in describing the instance</span>
+</span><span data-line="81"><span class="sd">    :param key: sort key for read items</span>
+</span><span data-line="82"><span class="sd">    :param maxlen: max read items to keep in buffer window</span>
+</span><span data-line="83"><span class="sd">    :param sleep_time_on_read_none_seconds: time to wait if data is not ready to be read</span>
+</span><span data-line="84"><span class="sd">    :param auto_drop: False is useful when data can be read independent of time and will quickly</span>
+</span><span data-line="85"><span class="sd">        overflow the buffer maxlen before data is consumed. StreamBuffer.drop() must be called to</span>
+</span><span data-line="86"><span class="sd">        continue reading after buffer has filled up. Default True.</span>
+</span><span data-line="87"><span class="sd">    :param enumerate_data: wrap read data in an enumerated tuple. Default True.</span>
+</span><span data-line="88"><span class="sd">    :return:</span>
+</span><span data-line="89"><span class="sd">    """</span>
 </span><span data-line="90">
-</span><span data-line="91">        <span class="k">def</span><span class="w"> </span><span class="nf">open</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="92">            <span class="bp">self</span><span class="o">.</span><span class="n">read_idx</span> <span class="o">=</span> <span class="mi">0</span>
-</span><span data-line="93">            <span class="k">if</span> <span class="n">open_stream</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="94">                <span class="bp">self</span><span class="o">.</span><span class="n">open_instance</span> <span class="o">=</span> <span class="n">open_stream</span><span class="p">()</span>
-</span><span data-line="95">            <span class="bp">self</span><span class="o">.</span><span class="n">open_time</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_timestamp</span><span class="p">()</span>
+</span><span data-line="91">    <span class="k">class</span><span class="w"> </span><span class="nc">SimplifiedSourceReader</span><span class="p">(</span><span class="n">SourceReader</span><span class="p">):</span>
+</span><span data-line="92">        <span class="n">open_instance</span><span class="p">:</span> <span class="n">OpenInstance</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="93">        <span class="n">open_time</span> <span class="o">=</span> <span class="mi">0</span>
+</span><span data-line="94">        <span class="n">sleep_time_on_read_none_s</span> <span class="o">=</span> <span class="n">sleep_time_on_read_none_seconds</span>
+</span><span data-line="95">        <span class="n">read_idx</span> <span class="o">=</span> <span class="mi">0</span>
 </span><span data-line="96">
-</span><span data-line="97">        <span class="k">def</span><span class="w"> </span><span class="nf">read</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-</span><span data-line="98">            <span class="n">read_data</span> <span class="o">=</span> <span class="n">read_stream</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">open_instance</span><span class="p">)</span>
-</span><span data-line="99">            <span class="k">if</span> <span class="n">read_data</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>  <span class="c1"># no data yet: not an item, so not numbered</span>
-</span><span data-line="100">                <span class="k">return</span> <span class="kc">None</span>
-</span><span data-line="101">            <span class="k">if</span> <span class="n">enumerate_data</span><span class="p">:</span>
-</span><span data-line="102">                <span class="n">read_data</span> <span class="o">=</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">read_idx</span><span class="p">,</span> <span class="n">read_data</span><span class="p">)</span>
-</span><span data-line="103">            <span class="bp">self</span><span class="o">.</span><span class="n">read_idx</span> <span class="o">+=</span> <span class="mi">1</span>
-</span><span data-line="104">
-</span><span data-line="105">            <span class="k">return</span> <span class="n">read_data</span>
-</span><span data-line="106">
-</span><span data-line="107">        <span class="k">def</span><span class="w"> </span><span class="nf">close</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="108">            <span class="k">if</span> <span class="n">close_stream</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="109">                <span class="n">close_stream</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">open_instance</span><span class="p">)</span>
+</span><span data-line="97">        <span class="k">def</span><span class="w"> </span><span class="nf">open</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="98">            <span class="bp">self</span><span class="o">.</span><span class="n">read_idx</span> <span class="o">=</span> <span class="mi">0</span>
+</span><span data-line="99">            <span class="k">if</span> <span class="n">open_stream</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="100">                <span class="bp">self</span><span class="o">.</span><span class="n">open_instance</span> <span class="o">=</span> <span class="n">open_stream</span><span class="p">()</span>
+</span><span data-line="101">            <span class="bp">self</span><span class="o">.</span><span class="n">open_time</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_timestamp</span><span class="p">()</span>
+</span><span data-line="102">
+</span><span data-line="103">        <span class="k">def</span><span class="w"> </span><span class="nf">read</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+</span><span data-line="104">            <span class="n">read_data</span> <span class="o">=</span> <span class="n">read_stream</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">open_instance</span><span class="p">)</span>
+</span><span data-line="105">            <span class="k">if</span> <span class="n">read_data</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>  <span class="c1"># no data yet: not an item, so not numbered</span>
+</span><span data-line="106">                <span class="k">return</span> <span class="kc">None</span>
+</span><span data-line="107">            <span class="k">if</span> <span class="n">enumerate_data</span><span class="p">:</span>
+</span><span data-line="108">                <span class="n">read_data</span> <span class="o">=</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">read_idx</span><span class="p">,</span> <span class="n">read_data</span><span class="p">)</span>
+</span><span data-line="109">            <span class="bp">self</span><span class="o">.</span><span class="n">read_idx</span> <span class="o">+=</span> <span class="mi">1</span>
 </span><span data-line="110">
-</span><span data-line="111">        <span class="nd">@property</span>
-</span><span data-line="112">        <span class="k">def</span><span class="w"> </span><span class="nf">info</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-</span><span data-line="113">            <span class="k">if</span> <span class="n">info</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="114">                <span class="k">return</span> <span class="n">info</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">open_instance</span><span class="p">)</span>
-</span><span data-line="115">            <span class="k">return</span> <span class="p">{</span>
-</span><span data-line="116">                <span class="s2">"open_time"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">open_time</span><span class="p">,</span>
-</span><span data-line="117">                <span class="s2">"open_instance"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">open_instance</span><span class="p">),</span>
-</span><span data-line="118">            <span class="p">}</span>
-</span><span data-line="119">
-</span><span data-line="120">        <span class="k">def</span><span class="w"> </span><span class="nf">key</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">Any</span><span class="p">):</span>
-</span><span data-line="121">            <span class="k">if</span> <span class="n">key</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="122">                <span class="k">return</span> <span class="n">key</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
-</span><span data-line="123">            <span class="k">return</span> <span class="n">data</span>
-</span><span data-line="124">
-</span><span data-line="125">    <span class="n">stream_buffer</span> <span class="o">=</span> <span class="n">StreamBuffer</span><span class="p">(</span>
-</span><span data-line="126">        <span class="n">source_reader</span><span class="o">=</span><span class="n">SimplifiedSourceReader</span><span class="p">(),</span>
-</span><span data-line="127">        <span class="n">maxlen</span><span class="o">=</span><span class="n">maxlen</span><span class="p">,</span>
-</span><span data-line="128">        <span class="n">sleep_time_on_read_none_s</span><span class="o">=</span><span class="n">sleep_time_on_read_none_seconds</span><span class="p">,</span>
-</span><span data-line="129">        <span class="n">auto_drop</span><span class="o">=</span><span class="n">auto_drop</span><span class="p">,</span>
-</span><span data-line="130">    <span class="p">)</span>
-</span><span data-line="131">
-</span><span data-line="132">    <span class="k">try</span><span class="p">:</span>
-</span><span data-line="133">        <span class="n">stream_buffer</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
-</span><span data-line="134">        <span class="k">yield</span> <span class="n">stream_buffer</span>
-</span><span data-line="135">    <span class="k">finally</span><span class="p">:</span>
-</span><span data-line="136">        <span class="n">stream_buffer</span><span class="o">.</span><span class="n">stop</span><span class="p">()</span></div>
+</span><span data-line="111">            <span class="k">return</span> <span class="n">read_data</span>
+</span><span data-line="112">
+</span><span data-line="113">        <span class="k">def</span><span class="w"> </span><span class="nf">close</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="114">            <span class="k">if</span> <span class="n">close_stream</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="115">                <span class="n">close_stream</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">open_instance</span><span class="p">)</span>
+</span><span data-line="116">
+</span><span data-line="117">        <span class="nd">@property</span>
+</span><span data-line="118">        <span class="k">def</span><span class="w"> </span><span class="nf">info</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+</span><span data-line="119">            <span class="k">if</span> <span class="n">info</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="120">                <span class="k">return</span> <span class="n">info</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">open_instance</span><span class="p">)</span>
+</span><span data-line="121">            <span class="k">return</span> <span class="p">{</span>
+</span><span data-line="122">                <span class="s2">"open_time"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">open_time</span><span class="p">,</span>
+</span><span data-line="123">                <span class="s2">"open_instance"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">open_instance</span><span class="p">),</span>
+</span><span data-line="124">            <span class="p">}</span>
+</span><span data-line="125">
+</span><span data-line="126">        <span class="k">def</span><span class="w"> </span><span class="nf">key</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">Any</span><span class="p">):</span>
+</span><span data-line="127">            <span class="k">if</span> <span class="n">key</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="128">                <span class="k">return</span> <span class="n">key</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+</span><span data-line="129">            <span class="k">return</span> <span class="n">data</span>
+</span><span data-line="130">
+</span><span data-line="131">    <span class="n">stream_buffer</span> <span class="o">=</span> <span class="n">StreamBuffer</span><span class="p">(</span>
+</span><span data-line="132">        <span class="n">source_reader</span><span class="o">=</span><span class="n">SimplifiedSourceReader</span><span class="p">(),</span>
+</span><span data-line="133">        <span class="n">maxlen</span><span class="o">=</span><span class="n">maxlen</span><span class="p">,</span>
+</span><span data-line="134">        <span class="n">sleep_time_on_read_none_s</span><span class="o">=</span><span class="n">sleep_time_on_read_none_seconds</span><span class="p">,</span>
+</span><span data-line="135">        <span class="n">auto_drop</span><span class="o">=</span><span class="n">auto_drop</span><span class="p">,</span>
+</span><span data-line="136">    <span class="p">)</span>
+</span><span data-line="137">
+</span><span data-line="138">    <span class="k">try</span><span class="p">:</span>
+</span><span data-line="139">        <span class="n">stream_buffer</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+</span><span data-line="140">        <span class="k">yield</span> <span class="n">stream_buffer</span>
+</span><span data-line="141">    <span class="k">finally</span><span class="p">:</span>
+</span><span data-line="142">        <span class="n">stream_buffer</span><span class="o">.</span><span class="n">stop</span><span class="p">()</span></div>
 
 </span></pre></div>
         </article><button class="back-to-top" type="button">
@@ -298,7 +304,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="../../_static/documentation_options.js?v=10c12535"></script>
+      <script src="../../_static/documentation_options.js?v=b4b9a12c"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>

@@ -5,11 +5,13 @@ Helper Function to construct a SourceReader and StreamBuffer in one
 Example of usage:
 
 ```default
+from itertools import islice
 from stream2py.simply import mk_stream_buffer
 
-counter = iter(range(10))
+values = range(10)
+counter = iter(values)
 with mk_stream_buffer(
-    read_stream=lambda open_inst: next(counter),
+    read_stream=lambda open_inst: next(counter, None),
     open_stream=lambda: print('open'),
     close_stream=lambda open_inst: print('close'),
     auto_drop=False,
@@ -17,7 +19,9 @@ with mk_stream_buffer(
 ) as count_stream_buffer:
     count_reader = count_stream_buffer.mk_reader()
     print(f'start reading {count_reader.source_reader_info}')
-    for i in count_reader:
+    # None doesn't end iteration. Read the known number of items,
+    # then leave the with block to stop the background reader.
+    for i in islice(count_reader, len(values)):
         # do stuff with read data
         print(i)
         if count_stream_buffer.auto_drop is False:
@@ -55,7 +59,9 @@ with mk_stream_buffer(
 ```
 
 * **Parameters:**
-  * **read_stream** ([`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[[`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]], [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]]) – takes open instance and returns the next read item
+  * **read_stream** ([`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[[`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]], [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]]) – takes open instance and returns the next read item.
+    None means “no data yet”: the buffer retries the read. Even if None
+    is a source value, it is never buffered and consumes no sequence number.
   * **open_stream** ([`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[], [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]]) – open stream and return an open instance such as a file descriptor
   * **close_stream** ([`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[[`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]], [`None`](https://docs.python.org/3/builtins/constants.html#None)]) – take open instance and close the instance
   * **info** ([`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[[`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]], [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]) – dict help in describing the instance

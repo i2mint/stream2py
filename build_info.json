@@ -1,36 +1,36 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-23T16:38:13Z",
+  "built_at": "2026-12-28T06:07:22Z",
   "package": {
     "name": "stream2py",
-    "version": "1.0.56",
+    "version": "1.0.57",
     "display_name": "stream2py",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "2ec90061ed1d6782964db34b951b628bcc6b48cf",
-    "short_commit": "2ec9006",
+    "commit": "a1f303b7e6bf3c4552c121c4769ac9023a533fd6",
+    "short_commit": "a1f303b",
     "branch": "master",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/i2mint/stream2py",
-    "commit_url": "https://github.com/i2mint/stream2py/commit/2ec90061ed1d6782964db34b951b628bcc6b48cf",
+    "commit_url": "https://github.com/i2mint/stream2py/commit/a1f303b7e6bf3c4552c121c4769ac9023a533fd6",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "i2mint/stream2py",
-    "sha": "2ec90061ed1d6782964db34b951b628bcc6b48cf",
+    "sha": "a1f303b7e6bf3c4552c121c4769ac9023a533fd6",
     "sha_in_history": true,
     "ref": "refs/heads/master",
     "ref_name": "master",
-    "run_id": "51383715652",
-    "run_url": "https://github.com/i2mint/stream2py/actions/runs/51383715652",
+    "run_id": "52236613167",
+    "run_url": "https://github.com/i2mint/stream2py/actions/runs/52236613167",
     "server_url": "https://github.com"
   },
   "tools": {
-    "epythet": "0.2.28",
+    "epythet": "0.2.36",
     "sphinx": "9.1.1",
     "docutils": "0.22.4",
     "python": "3.12.16"
@@ -61,15 +61,13 @@
   "pypi": {
     "checked": true,
     "latest": "1.0.57",
-    "relation": "behind",
+    "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/i2mint/stream2py && cd stream2py\ngit checkout 2ec90061ed1d6782964db34b951b628bcc6b48cf\npip install \"epythet==0.2.28\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/i2mint/stream2py && cd stream2py\ngit checkout a1f303b7e6bf3c4552c121c4769ac9023a533fd6\npip install \"epythet==0.2.36\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": false,
-    "notes": [
-      "The documented version (1.0.56) is behind the latest release on PyPI (1.0.57): `pip install stream2py` gives newer code than these docs describe."
-    ]
+    "aligned": true,
+    "notes": []
   }
 }
