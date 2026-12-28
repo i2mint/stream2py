@@ -8,7 +8,7 @@ from stream2py.tests.utils_for_testing import wait_until
 
 
 def test_none_is_not_numbered_into_the_buffer():
-    items = iter(["a", "b", "c"])
+    items = iter(["a", None, "b", "c"])
     with mk_stream_buffer(
         read_stream=lambda _: next(items, None),
         maxlen=None,

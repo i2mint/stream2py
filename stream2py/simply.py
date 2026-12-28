@@ -6,11 +6,13 @@ Example of usage:
 
 ::
 
+    from itertools import islice
     from stream2py.simply import mk_stream_buffer
 
-    counter = iter(range(10))
+    values = range(10)
+    counter = iter(values)
     with mk_stream_buffer(
-        read_stream=lambda open_inst: next(counter),
+        read_stream=lambda open_inst: next(counter, None),
         open_stream=lambda: print('open'),
         close_stream=lambda open_inst: print('close'),
         auto_drop=False,
@@ -18,7 +20,9 @@ Example of usage:
     ) as count_stream_buffer:
         count_reader = count_stream_buffer.mk_reader()
         print(f'start reading {count_reader.source_reader_info}')
-        for i in count_reader:
+        # None doesn't end iteration. Read the known number of items,
+        # then leave the with block to stop the background reader.
+        for i in islice(count_reader, len(values)):
             # do stuff with read data
             print(i)
             if count_stream_buffer.auto_drop is False:
@@ -68,7 +72,9 @@ def mk_stream_buffer(
             # do stuff with buffer_reader
             print(buffer_reader.range(start=40, stop=50))
 
-    :param read_stream: takes open instance and returns the next read item
+    :param read_stream: takes open instance and returns the next read item.
+        None means "no data yet": the buffer retries the read. Even if None
+        is a source value, it is never buffered and consumes no sequence number.
     :param open_stream: open stream and return an open instance such as a file descriptor
     :param close_stream: take open instance and close the instance
     :param info: dict help in describing the instance
