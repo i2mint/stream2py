@@ -25,6 +25,12 @@ with StreamBuffer(source_reader=source, maxlen=100) as buffer:
 
 A real source is any object with `open`, `read`, `close` and a `key` to order reads by (the `stream2py.protocols.Source` protocol; plugins below ship ready-made ones), or, for quick cases, three functions given to `stream2py.simply.mk_stream_buffer`.
 
+## Finite sources
+
+By default, returning `None` from `read()` means no data is ready yet. A finite source can set `is_exhausted = True` when returning `None` at the end of input. `StreamBuffer` then closes the source, and a loop over a reader finishes after it drains the remaining buffered items. Reset the flag in `open()` if the source can be reopened. Existing sources can omit the flag.
+
+With `auto_drop=False`, a full buffer pauses the reads, so the end is only seen once items are dropped.
+
 ## Plugins
 
 Plugins wrap specific sources:

@@ -464,13 +464,13 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="313">                <span class="c1"># check if buffer is full and skip read or append</span>
 </span><span data-line="314">                <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">auto_drop</span> <span class="ow">is</span> <span class="kc">True</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">source_buffer</span><span class="p">)</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">_maxlen</span><span class="p">:</span>
 </span><span data-line="315">                    <span class="n">data</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">source_reader</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
-</span><span data-line="316">                <span class="k">else</span><span class="p">:</span>
-</span><span data-line="317">                    <span class="n">data</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span data-line="318">
-</span><span data-line="319">                <span class="k">if</span> <span class="n">data</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="320">                    <span class="n">source_buffer</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
-</span><span data-line="321">                <span class="k">else</span><span class="p">:</span>
-</span><span data-line="322">                    <span class="n">stop_event</span><span class="o">.</span><span class="n">wait</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_sleep_time_on_read_none_s</span><span class="p">)</span>
+</span><span data-line="316">                    <span class="k">if</span> <span class="n">data</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="317">                        <span class="n">source_buffer</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+</span><span data-line="318">                        <span class="k">continue</span>
+</span><span data-line="319">                    <span class="c1"># Only a real read can signal EOF. A full buffer just pauses reads.</span>
+</span><span data-line="320">                    <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">source_reader</span><span class="p">,</span> <span class="s2">"is_exhausted"</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">True</span><span class="p">:</span>
+</span><span data-line="321">                        <span class="k">break</span>
+</span><span data-line="322">                <span class="n">stop_event</span><span class="o">.</span><span class="n">wait</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_sleep_time_on_read_none_s</span><span class="p">)</span>
 </span><span data-line="323">        <span class="k">finally</span><span class="p">:</span>
 </span><span data-line="324">            <span class="k">if</span> <span class="ow">not</span> <span class="n">stop_event</span><span class="o">.</span><span class="n">is_set</span><span class="p">():</span>
 </span><span data-line="325">                <span class="n">stop_event</span><span class="o">.</span><span class="n">set</span><span class="p">()</span>
@@ -486,47 +486,48 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="335">        <span class="bp">self</span><span class="o">.</span><span class="n">source_buffer</span> <span class="o">=</span> <span class="kc">None</span>
 </span><span data-line="336">        <span class="bp">self</span><span class="o">.</span><span class="n">_read_to_buffer_thread</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># made by _open, with this run's buffer</span>
 </span><span data-line="337">        <span class="bp">self</span><span class="o">.</span><span class="n">_stop_event</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Event</span><span class="p">()</span>
-</span><span data-line="338">
-</span><span data-line="339">    <span class="k">def</span><span class="w"> </span><span class="nf">_open</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="340"><span class="w">        </span><span class="sd">"""First thing called after start/run</span>
-</span><span data-line="341"><span class="sd">        Calls source_reader.open() and then sets up source_buffer with latest</span>
-</span><span data-line="342"><span class="sd">        source_reader.info"""</span>
-</span><span data-line="343">        <span class="bp">self</span><span class="o">.</span><span class="n">source_reader</span><span class="o">.</span><span class="n">open</span><span class="p">()</span>
-</span><span data-line="344">        <span class="bp">self</span><span class="o">.</span><span class="n">source_buffer</span> <span class="o">=</span> <span class="n">_SourceBuffer</span><span class="p">(</span>
-</span><span data-line="345">            <span class="n">source_reader_info</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">source_reader</span><span class="o">.</span><span class="n">info</span><span class="p">,</span>
-</span><span data-line="346">            <span class="n">stop_event</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_stop_event</span><span class="p">,</span>
-</span><span data-line="347">            <span class="n">key</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">source_reader</span><span class="o">.</span><span class="n">key</span><span class="p">,</span>
-</span><span data-line="348">            <span class="n">maxlen</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_maxlen</span><span class="p">,</span>
-</span><span data-line="349">            <span class="n">buffer_reader_class</span><span class="o">=</span><span class="nb">getattr</span><span class="p">(</span>
-</span><span data-line="350">                <span class="bp">self</span><span class="o">.</span><span class="n">source_reader</span><span class="p">,</span> <span class="s2">"buffer_reader_class"</span><span class="p">,</span> <span class="n">BufferReader</span>
-</span><span data-line="351">            <span class="p">),</span>
-</span><span data-line="352">            <span class="n">join_items</span><span class="o">=</span><span class="n">_overridden</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">source_reader</span><span class="p">,</span> <span class="s2">"join_items"</span><span class="p">),</span>
-</span><span data-line="353">            <span class="n">slice_item</span><span class="o">=</span><span class="n">_overridden</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">source_reader</span><span class="p">,</span> <span class="s2">"slice_item"</span><span class="p">),</span>
-</span><span data-line="354">        <span class="p">)</span>
-</span><span data-line="355">        <span class="bp">self</span><span class="o">.</span><span class="n">_read_to_buffer_thread</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span>
-</span><span data-line="356">            <span class="n">target</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_run</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_stop_event</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">source_buffer</span><span class="p">),</span> <span class="n">daemon</span><span class="o">=</span><span class="kc">True</span>
-</span><span data-line="357">        <span class="p">)</span>
-</span><span data-line="358">
-</span><span data-line="359">    <span class="c1"># def _mk_contextualized_iterator(self):</span>
-</span><span data-line="360">    <span class="c1">#     """Return next item (entering the context beforehand, if not running).</span>
-</span><span data-line="361">    <span class="c1">#     This method is meant to be called under context so that a clean exit is assured.</span>
-</span><span data-line="362">    <span class="c1">#     """</span>
-</span><span data-line="363">    <span class="c1">#     if not self.is_running:</span>
-</span><span data-line="364">    <span class="c1">#         self.__enter__()</span>
-</span><span data-line="365">    <span class="c1">#     return self.__next__()</span>
-</span><span data-line="366">
-</span><span data-line="367">    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-</span><span data-line="368"><span class="w">        </span><span class="sd">"""Return next item (entering the context beforehand, if not running).</span>
-</span><span data-line="369"><span class="sd">        This method is meant to be called under context so that a clean exit is assured."""</span>
-</span><span data-line="370">        <span class="k">return</span> <span class="nb">next</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
-</span><span data-line="371">        <span class="c1"># return self._mk_contextualized_iterator()</span>
-</span><span data-line="372">
-</span><span data-line="373">    <span class="k">def</span><span class="w"> </span><span class="fm">__del__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="374"><span class="w">        </span><span class="sd">"""Stop the resource when garbage collected, ignoring errors."""</span>
-</span><span data-line="375">        <span class="k">try</span><span class="p">:</span>
-</span><span data-line="376">            <span class="bp">self</span><span class="o">.</span><span class="fm">__exit__</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-</span><span data-line="377">        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
-</span><span data-line="378">            <span class="k">pass</span></div>
+</span><span data-line="338">        <span class="bp">self</span><span class="o">.</span><span class="n">_next_reader</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># an exhausted run may have ended without stop()</span>
+</span><span data-line="339">
+</span><span data-line="340">    <span class="k">def</span><span class="w"> </span><span class="nf">_open</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="341"><span class="w">        </span><span class="sd">"""First thing called after start/run</span>
+</span><span data-line="342"><span class="sd">        Calls source_reader.open() and then sets up source_buffer with latest</span>
+</span><span data-line="343"><span class="sd">        source_reader.info"""</span>
+</span><span data-line="344">        <span class="bp">self</span><span class="o">.</span><span class="n">source_reader</span><span class="o">.</span><span class="n">open</span><span class="p">()</span>
+</span><span data-line="345">        <span class="bp">self</span><span class="o">.</span><span class="n">source_buffer</span> <span class="o">=</span> <span class="n">_SourceBuffer</span><span class="p">(</span>
+</span><span data-line="346">            <span class="n">source_reader_info</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">source_reader</span><span class="o">.</span><span class="n">info</span><span class="p">,</span>
+</span><span data-line="347">            <span class="n">stop_event</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_stop_event</span><span class="p">,</span>
+</span><span data-line="348">            <span class="n">key</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">source_reader</span><span class="o">.</span><span class="n">key</span><span class="p">,</span>
+</span><span data-line="349">            <span class="n">maxlen</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_maxlen</span><span class="p">,</span>
+</span><span data-line="350">            <span class="n">buffer_reader_class</span><span class="o">=</span><span class="nb">getattr</span><span class="p">(</span>
+</span><span data-line="351">                <span class="bp">self</span><span class="o">.</span><span class="n">source_reader</span><span class="p">,</span> <span class="s2">"buffer_reader_class"</span><span class="p">,</span> <span class="n">BufferReader</span>
+</span><span data-line="352">            <span class="p">),</span>
+</span><span data-line="353">            <span class="n">join_items</span><span class="o">=</span><span class="n">_overridden</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">source_reader</span><span class="p">,</span> <span class="s2">"join_items"</span><span class="p">),</span>
+</span><span data-line="354">            <span class="n">slice_item</span><span class="o">=</span><span class="n">_overridden</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">source_reader</span><span class="p">,</span> <span class="s2">"slice_item"</span><span class="p">),</span>
+</span><span data-line="355">        <span class="p">)</span>
+</span><span data-line="356">        <span class="bp">self</span><span class="o">.</span><span class="n">_read_to_buffer_thread</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span>
+</span><span data-line="357">            <span class="n">target</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_run</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_stop_event</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">source_buffer</span><span class="p">),</span> <span class="n">daemon</span><span class="o">=</span><span class="kc">True</span>
+</span><span data-line="358">        <span class="p">)</span>
+</span><span data-line="359">
+</span><span data-line="360">    <span class="c1"># def _mk_contextualized_iterator(self):</span>
+</span><span data-line="361">    <span class="c1">#     """Return next item (entering the context beforehand, if not running).</span>
+</span><span data-line="362">    <span class="c1">#     This method is meant to be called under context so that a clean exit is assured.</span>
+</span><span data-line="363">    <span class="c1">#     """</span>
+</span><span data-line="364">    <span class="c1">#     if not self.is_running:</span>
+</span><span data-line="365">    <span class="c1">#         self.__enter__()</span>
+</span><span data-line="366">    <span class="c1">#     return self.__next__()</span>
+</span><span data-line="367">
+</span><span data-line="368">    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+</span><span data-line="369"><span class="w">        </span><span class="sd">"""Return next item (entering the context beforehand, if not running).</span>
+</span><span data-line="370"><span class="sd">        This method is meant to be called under context so that a clean exit is assured."""</span>
+</span><span data-line="371">        <span class="k">return</span> <span class="nb">next</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+</span><span data-line="372">        <span class="c1"># return self._mk_contextualized_iterator()</span>
+</span><span data-line="373">
+</span><span data-line="374">    <span class="k">def</span><span class="w"> </span><span class="fm">__del__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="375"><span class="w">        </span><span class="sd">"""Stop the resource when garbage collected, ignoring errors."""</span>
+</span><span data-line="376">        <span class="k">try</span><span class="p">:</span>
+</span><span data-line="377">            <span class="bp">self</span><span class="o">.</span><span class="fm">__exit__</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+</span><span data-line="378">        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+</span><span data-line="379">            <span class="k">pass</span></div>
 
 </span></pre></div>
         </article><button class="back-to-top" type="button">
@@ -555,7 +556,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="../../_static/documentation_options.js?v=5ca302ee"></script>
+      <script src="../../_static/documentation_options.js?v=f8db86f7"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>

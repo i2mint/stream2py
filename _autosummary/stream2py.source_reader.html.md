@@ -14,6 +14,12 @@ Bases: [`Source`](stream2py.protocols.html.md#stream2py.protocols.Source)
 
 (deprecated) Abstract class interface to be used by StreamBuffer.
 
+A source that can end sets its `is_exhausted` attribute to `True` (that very
+value) when `read` returns `None` for “nothing more”, rather than for “nothing
+yet”. `StreamBuffer` then closes the source, and its readers end once they have
+given what is left. `open` should set it back to `False` if the source can be
+read again. Iterating over the source itself does not look at it.
+
 ```pycon
 >>> from stream2py import SourceReader
 >>>

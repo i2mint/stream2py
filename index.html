@@ -103,6 +103,7 @@ data-aria-dark="Switch to auto color mode">
     </button>
     <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
 <li><a class="reference internal" href="#">stream2py</a><ul>
+<li><a class="reference internal" href="#finite-sources">Finite sources</a></li>
 <li><a class="reference internal" href="#plugins">Plugins</a></li>
 </ul>
 </li>
@@ -162,6 +163,11 @@ data-aria-dark="Switch to auto color mode">
 </span></pre></div>
 </div>
 <p>A real source is any object with <code class="docutils literal notranslate"><span class="pre">open</span></code>, <code class="docutils literal notranslate"><span class="pre">read</span></code>, <code class="docutils literal notranslate"><span class="pre">close</span></code> and a <code class="docutils literal notranslate"><span class="pre">key</span></code> to order reads by (the <code class="docutils literal notranslate"><span class="pre">stream2py.protocols.Source</span></code> protocol; plugins below ship ready-made ones), or, for quick cases, three functions given to <code class="docutils literal notranslate"><span class="pre">stream2py.simply.mk_stream_buffer</span></code>.</p>
+<section id="finite-sources">
+<h2>Finite sources<a class="headerlink" href="#finite-sources" title="Link to this heading">#</a></h2>
+<p>By default, returning <code class="docutils literal notranslate"><span class="pre">None</span></code> from <code class="docutils literal notranslate"><span class="pre">read()</span></code> means no data is ready yet. A finite source can set <code class="docutils literal notranslate"><span class="pre">is_exhausted</span> <span class="pre">=</span> <span class="pre">True</span></code> when returning <code class="docutils literal notranslate"><span class="pre">None</span></code> at the end of input. <code class="docutils literal notranslate"><span class="pre">StreamBuffer</span></code> then closes the source, and a loop over a reader finishes after it drains the remaining buffered items. Reset the flag in <code class="docutils literal notranslate"><span class="pre">open()</span></code> if the source can be reopened. Existing sources can omit the flag.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">auto_drop=False</span></code>, a full buffer pauses the reads, so the end is only seen once items are dropped.</p>
+</section>
 <section id="plugins">
 <h2>Plugins<a class="headerlink" href="#plugins" title="Link to this heading">#</a></h2>
 <p>Plugins wrap specific sources:</p>
@@ -205,7 +211,7 @@ data-aria-dark="Switch to auto color mode">
 </section>
 </section>
 
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-28 06:15 UTC from <a href="https://github.com/i2mint/stream2py/commit/08a8de745e981613f04be6cc2a76b6bbee59b78c">08a8de7</a> (master) · stream2py 1.0.58 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-28 06:17 UTC from <a href="https://github.com/i2mint/stream2py/commit/3f6bc7519109aa3376a99cccc56efd064f33f995">3f6bc75</a> (master) · stream2py 1.0.59 · <a href="about-this-build.html">about this build</a></p>
         </article><button class="back-to-top" type="button">
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
     <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
@@ -240,7 +246,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="_static/documentation_options.js?v=5ca302ee"></script>
+      <script src="_static/documentation_options.js?v=f8db86f7"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>
