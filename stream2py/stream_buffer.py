@@ -206,7 +206,14 @@ class StreamBuffer:
         self.source_buffer.drop(n)
 
     def start(self) -> None:
-        """Open and start reading from source_reader into buffer"""
+        """Open and start reading from source_reader into buffer
+
+        Not to be called by the source itself, from its ``read`` or ``close``: they run
+        in the reading thread, whose run has to end before another one can start.
+
+        :raises RuntimeError: if called from the reading thread, or if the previous run
+            is still reading from the source
+        """
         # Check before taking the lock: another start may be waiting for us.
         if self._read_to_buffer_thread is threading.current_thread():
             raise RuntimeError("Cannot restart the source from its reading thread.")

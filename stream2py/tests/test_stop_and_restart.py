@@ -149,3 +149,26 @@ def test_read_cannot_restart_its_own_source():
         assert attempted.wait(2)
     assert source.opens == source.closes == 1
     assert errors and "reading thread" in errors[0]
+
+
+def test_close_cannot_restart_its_own_source():
+    errors = []
+
+    class RestartingSource(_GatedSource):
+        def read(self):
+            return None
+
+        def close(self):
+            super().close()
+            try:
+                buffer.start()
+            except RuntimeError as exc:
+                errors.append(str(exc))
+
+    source = RestartingSource()
+    buffer = StreamBuffer(source_reader=source)
+    with buffer:
+        pass
+    assert source.opens == source.closes == 1
+    assert errors and "reading thread" in errors[0]
+    assert not buffer.is_running
