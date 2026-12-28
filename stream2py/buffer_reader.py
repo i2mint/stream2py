@@ -154,6 +154,7 @@ class BufferReader:
     def __iter__(self):
         """Iterate over the items."""
         while True:
+            stopped = self.is_stopped  # looked at before the read, which drains
             try:
                 _next = next(self)
             except StopIteration:
@@ -162,10 +163,11 @@ class BufferReader:
 
             if _next is not None:
                 yield _next
-            elif self.is_stopped:
+            elif stopped:
                 return
             else:
-                time.sleep(self._sleep_time_on_iter_none_s)
+                # Let next() drain any final items before ending the iteration.
+                self._stop_event.wait(self._sleep_time_on_iter_none_s)
 
     def __next__(self):
         """Return the next item from the buffer.
@@ -179,9 +181,12 @@ class BufferReader:
         # Call read with the args fixed by init
         result = self.read(**self._read_kwargs_for_next)
 
-        # If no data and stream is stopped, raise StopIteration per iterator protocol
         if result is None and self.is_stopped:
-            raise StopIteration
+            # The producer may have appended its last item and stopped between
+            # the empty read and the stop check. Check the buffer once more.
+            result = self.read(**self._read_kwargs_for_next)
+            if result is None:
+                raise StopIteration
 
         return result
 
@@ -443,6 +448,7 @@ class BufferReader:
         if blocking is True:
             deadline = None if timeout is None else time.monotonic() + timeout
             while True:
+                stopped = self.is_stopped  # before the read: no last item is missed
                 _read = self.read(
                     n,
                     peek=peek,
@@ -452,7 +458,7 @@ class BufferReader:
                 )
                 if _read is not None:
                     return _read
-                elif self.is_stopped:
+                elif stopped:
                     return None
                 elif deadline is None:
                     time.sleep(self._sleep_time_on_iter_none_s)
