@@ -10,7 +10,6 @@ __all__ = ["StreamBuffer"]
 
 import logging
 import threading
-import time
 from typing import Optional, Union, Type
 
 from stream2py.protocols import Source
@@ -207,11 +206,19 @@ class StreamBuffer:
         self.source_buffer.drop(n)
 
     def start(self) -> None:
-        """Open and start reading from source_reader into buffer"""
+        """Open and start reading from source_reader into buffer
+
+        Not to be called by the source itself, from its ``read`` or ``close``: they run
+        in the reading thread, whose run has to end before another one can start.
+
+        :raises RuntimeError: if called from the reading thread, or if the previous run
+            is still reading from the source
+        """
+        # Check before taking the lock: another start may be waiting for us.
+        if self._read_to_buffer_thread is threading.current_thread():
+            raise RuntimeError("Cannot restart the source from its reading thread.")
         with self.start_lock:
-            if self._stop_event and not self._stop_event.is_set():
-                self.stop()
-            if self._join_run():  # its source is still open: one open, one close
+            if self._stop_run():
                 raise RuntimeError(
                     "The previous run is still reading from the source (its read has "
                     "not returned since stop()); start again once it has ended."
@@ -222,20 +229,18 @@ class StreamBuffer:
 
     def stop(self) -> None:
         """Stop reading and close source_reader"""
+        self._stop_run()
+
+    def _stop_run(self) -> bool:
+        """Request a stop and return whether the reader is still running."""
         if self._stop_event is not None:
             self._stop_event.set()
-        self._join_run()
-        self._next_reader = None
-
-    def _join_run(self) -> bool:
-        """Wait (a bounded time) for the reading thread to end; True if it still runs."""
         thread = self._read_to_buffer_thread
-        if thread is None or thread.ident is None:  # none, or not started yet
-            return False
-        if thread is threading.current_thread():
-            return False
-        thread.join(DFLT_STOP_JOIN_TIMEOUT_S)
-        return thread.is_alive()
+        if thread is not None and thread.is_alive():
+            if thread is not threading.current_thread():
+                thread.join(DFLT_STOP_JOIN_TIMEOUT_S)
+        self._next_reader = None
+        return thread is not None and thread.is_alive()
 
     def mk_reader(self, **read_kwargs) -> BufferReader:
         """Makes a BufferReader instance for the currently running  StreamBuffer.
@@ -327,8 +332,6 @@ class StreamBuffer:
     def _set_read_to_buffer_thread_and_source_buffer(self) -> None:
         """Initialize source and buffer
         Makes a new run thread, and stop event that is unique to this run session"""
-        if self._stop_event and not self._stop_event.is_set():
-            self.stop()
         self.source_buffer = None
         self._read_to_buffer_thread = None  # made by _open, with this run's buffer
         self._stop_event = threading.Event()

@@ -6,6 +6,7 @@ and write its late item into the new run's buffer.
 
 import threading
 import time
+from unittest.mock import Mock
 
 import pytest
 
@@ -47,14 +48,19 @@ class _GatedSource(SourceReader):
 def test_a_slow_source_stops_with_its_own_run(monkeypatch):
     monkeypatch.setattr(stream_buffer, "DFLT_STOP_JOIN_TIMEOUT_S", 0.05)
     source = _GatedSource()
-    buffer = StreamBuffer(source_reader=source, maxlen=10, sleep_time_on_read_none_s=0.01)
+    buffer = StreamBuffer(
+        source_reader=source, maxlen=10, sleep_time_on_read_none_s=0.01
+    )
     buffer.start()
     while source.first_thread is None:
         time.sleep(0.01)
     old_thread = source.first_thread
+    join = Mock(wraps=old_thread.join)
+    monkeypatch.setattr(old_thread, "join", join)
     # its read is still blocked: no reopening of the source under it
     with pytest.raises(RuntimeError, match="still reading"):
         buffer.start()
+    join.assert_called_once_with(stream_buffer.DFLT_STOP_JOIN_TIMEOUT_S)
     old_buffer = buffer.source_buffer
     source.release.set()
     old_thread.join(2)
@@ -71,11 +77,13 @@ def test_stop_returns_once_the_thread_has_ended(monkeypatch):
     calls = []
     real_sleep = time.sleep
     monkeypatch.setattr(
-        stream_buffer.time, "sleep", lambda s: (calls.append(s), real_sleep(min(s, 0.01)))
+        time, "sleep", lambda s: (calls.append(s), real_sleep(min(s, 0.01)))
     )
     source = _GatedSource()
     source.first_thread = object()  # every thread reads None: a responsive source
-    buffer = StreamBuffer(source_reader=source, maxlen=10, sleep_time_on_read_none_s=0.01)
+    buffer = StreamBuffer(
+        source_reader=source, maxlen=10, sleep_time_on_read_none_s=0.01
+    )
     buffer.start()
     buffer.stop()
     assert not buffer._read_to_buffer_thread.is_alive()
@@ -108,3 +116,59 @@ def test_stop_wakes_a_long_sleep_on_none():
     buffer.stop()
     assert time.monotonic() - started < 0.9
     assert not buffer._read_to_buffer_thread.is_alive()
+
+
+def test_stop_during_thread_startup():
+    buffer = StreamBuffer(source_reader=_GatedSource())
+    # The thread may have an ident before it is ready to join.
+    thread = Mock(spec=threading.Thread, ident=123)
+    thread.is_alive.return_value = False
+    buffer._read_to_buffer_thread = thread
+    buffer.stop()
+    thread.join.assert_not_called()
+
+
+def test_read_cannot_restart_its_own_source():
+    attempted = threading.Event()
+    errors = []
+
+    class RestartingSource(_GatedSource):
+        def read(self):
+            if self.opens == 1 and not attempted.is_set():
+                try:
+                    buffer.start()
+                except RuntimeError as exc:
+                    errors.append(str(exc))
+                finally:
+                    attempted.set()
+            return None
+
+    source = RestartingSource()
+    buffer = StreamBuffer(source_reader=source)
+    with buffer:
+        assert attempted.wait(2)
+    assert source.opens == source.closes == 1
+    assert errors and "reading thread" in errors[0]
+
+
+def test_close_cannot_restart_its_own_source():
+    errors = []
+
+    class RestartingSource(_GatedSource):
+        def read(self):
+            return None
+
+        def close(self):
+            super().close()
+            try:
+                buffer.start()
+            except RuntimeError as exc:
+                errors.append(str(exc))
+
+    source = RestartingSource()
+    buffer = StreamBuffer(source_reader=source)
+    with buffer:
+        pass
+    assert source.opens == source.closes == 1
+    assert errors and "reading thread" in errors[0]
+    assert not buffer.is_running
